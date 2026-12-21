@@ -41,8 +41,9 @@ must be writable by the web server.
 ## Database
 
 The Laravel migration creates the final ShowcaseHub schema when the tables do
-not already exist. The existing `database.sql` file remains available as a
-reference for the original schema.
+not already exist. The application is configured for PostgreSQL so it can use
+Neon Serverless PostgreSQL. The existing `database.sql` file remains available
+as a reference for the original MySQL schema.
 
 The database contains:
 
@@ -53,6 +54,37 @@ The database contains:
 - `project_favorites`
 - `project_comments`
 - `comment_reports`
+
+## Vercel and Neon Deployment
+
+The project is prepared for a Vercel Container deployment. Import the GitHub
+repository in Vercel and select **Container** as the framework preset.
+
+Create a Neon project and copy the pooled PostgreSQL connection string. In
+Vercel, configure:
+
+```text
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://your-vercel-domain.vercel.app
+APP_KEY=base64:YOUR_GENERATED_APP_KEY
+
+DB_CONNECTION=pgsql
+DB_URL=postgresql://USERNAME:PASSWORD@HOST/DATABASE?sslmode=require
+DB_SSLMODE=require
+
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+LOG_CHANNEL=stderr
+```
+
+The Docker image includes the PostgreSQL PDO extension. The container runs
+`php artisan migrate --force` before starting Apache.
+
+The project uses `public/uploads` for project images. Vercel container
+filesystem changes are not durable, so uploaded images require Vercel Blob or
+another persistent object-storage service for production.
 
 ## Main Laravel Structure
 

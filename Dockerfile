@@ -21,9 +21,10 @@ RUN apt-get update \
         libjpeg62-turbo-dev \
         libpng-dev \
         libonig-dev \
+        libpq-dev \
         libzip-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" gd mbstring pdo_mysql zip \
+    && docker-php-ext-install -j"$(nproc)" gd mbstring pdo_mysql pdo_pgsql zip \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
@@ -42,6 +43,8 @@ RUN sed -ri -e 's!/var/www/html!/var/www/html/public!g' \
 
 COPY docker/entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+EXPOSE 3000
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["sh", "-c", "php artisan migrate --force && apache2-foreground"]
